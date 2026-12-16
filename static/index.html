@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>I4BC FX Audit — Free B2B Commercial Spot-FX Spread &amp; Hidden Wire Markup Auditor</title>
+  <meta name="description" content="Free, privacy-first B2B commercial FX wire spread &amp; hidden markup auditor. Compare your bank's exchange rate against true Frankfurter/ECB mid-market rates in seconds." />
+  <link rel="canonical" href="https://fx.i4bc.com/" />
+  <meta property="og:title" content="I4BC FX Audit — B2B Commercial FX Spread &amp; Wire Markup Auditor" />
+  <meta property="og:description" content="Uncover hidden bank wire FX spreads in basis points (bps) and dollars. 100% client-side CSV batch audit." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://fx.i4bc.com/" />
+  <style>
+    :root {
+      --bg: #090c10;
+      --card: #11161d;
+      --card-2: #161d26;
+      --card-border: #1e2733;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #22d3ee;
+      --accent-dim: rgba(34, 211, 238, 0.12);
+      --green: #3fb950;
+      --green-dim: rgba(63, 185, 80, 0.12);
+      --red: #f85149;
+      --red-dim: rgba(248, 81, 73, 0.12);
+      --amber: #d29922;
+      --amber-dim: rgba(210, 153, 34, 0.12);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.55;
+      padding: 2rem 1rem 4rem;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.75rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--card-border);
+    }
+    h1 { margin: 0 0 0.25rem; font-size: 1.65rem; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.95rem; margin: 0; }
+    .header-badges { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-family: var(--mono);
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+    }
+    .badge-green {
+      background: var(--green-dim);
+      color: var(--green);
+      border-color: rgba(63, 185, 80, 0.3);
+    }
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--card-border);
+      padding: 0.65rem 1.15rem;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: rgba(34, 211, 238, 0.45);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 1.35rem 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .card h2 { margin: 0 0 1rem; font-size: 1.15rem; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.9rem;
+    }
+    .field { display: flex; flex-direction: column; gap: 0.35rem; }
+    label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    input, select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      font-size: 0.95rem;
+      font-family: var(--sans);
+      width: 100%;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .hint { font-size: 0.76rem; color: var(--muted); }
+    .mode-toggle {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 0.2rem;
+      gap: 0.25rem;
+    }
+    .mode-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 0.45rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: var(--accent);
+      color: #061017;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      background: var(--accent);
+      color: #061017;
+      border: none;
+      border-radius: 8px;
+      padding: 0.65rem 1.15rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .kpi {
+      background: var(--card-2);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-value { font-family: var(--mono); font-size: 1.35rem; font-weight: 700; margin-top: 0.25rem; }
+    .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 0.2rem; }
+    .text-red { color: var(--red); }
+    .text-green { color: var(--green); }
+    .text-accent { color: var(--accent); }
+    .text-amber { color: var(--amber); }
+    .status-bar {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 0.75rem;
+      font-family: var(--mono);
+    }
+    .dropzone {
+      border: 2px dashed var(--card-border);
+      border-radius: 12px;
+      padding: 1.75rem 1rem;
+      text-align: center;
+      background: var(--bg);
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+    .actions-row {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+    .table-wrap { overflow-x: auto; margin-top: 1rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      font-family: var(--mono);
+    }
+    th, td {
+      text-align: left;
+      padding: 0.6rem 0.55rem;
+      border-bottom: 1px solid var(--card-border);
+      white-space: nowrap;
+    }
+    th { color: var(--muted); font-weight: 600; font-size: 0.76rem; text-transform: uppercase; }
+    .partner-card {
+      background: var(--card-2);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+    .partner-card h3 { margin: 0 0 0.35rem; font-size: 1.05rem; }
+    .partner-card p { margin: 0; font-size: 0.86rem; color: var(--muted); }
+    .disclosure {
+      background: var(--amber-dim);
+      border: 1px solid rgba(210, 153, 34, 0.35);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-size: 0.82rem;
+      color: var(--text);
+      margin-bottom: 1rem;
+    }
+    footer {
+      margin-top: 2rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--card-border);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    .hidden { display: none !important; }
+    @media print {
+      body { background: #ffffff; color: #111111; padding: 0; }
+      .tabs, .no-print, .dropzone, .actions-row, .partner-section { display: none !important; }
+      .tab-panel { display: block !important; }
+      #panel-single.inactive-print { display: none !important; }
+      .card, .kpi { background: #ffffff; border: 1px solid #cccccc; color: #111111; }
+      .kpi-label, .kpi-sub, .subtitle, footer { color: #444444; }
+    }
+  </style>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>I4BC FX Audit</h1>
+        <p class="subtitle">Free, Privacy-First B2B Commercial Spot-FX Spread &amp; Hidden Wire Markup Auditor</p>
+      </div>
+      <div class="header-badges">
+        <span class="badge">$0 / Free Tool</span>
+        <span class="badge badge-green">Zero Data Leaves Your Browser</span>
+      </div>
+    </header>
+
+    <div class="tabs no-print" role="tablist">
+      <button class="tab-btn active" id="tab-single" data-tab="single" type="button">1. Single Wire FX Audit</button>
+      <button class="tab-btn" id="tab-batch" data-tab="batch" type="button">2. Private CSV Batch Audit</button>
+    </div>
+
+    <!-- TAB 1: SINGLE WIRE FX AUDIT -->
+    <section id="panel-single" class="tab-panel active">
+      <div class="card">
+        <h2>Single International Wire Parameters</h2>
+        <div class="grid-2" style="margin-bottom:1rem;">
+          <div class="field">
+            <label for="single-date">Transfer / Settlement Date</label>
+            <input type="date" id="single-date" />
+            <span class="hint">Defaults to latest ECB/Frankfurter business day</span>
+          </div>
+          <div class="field">
+            <label for="single-freq">Annual Wire Frequency</label>
+            <select id="single-freq">
+              <option value="1">1x (One-off wire)</option>
+              <option value="12" selected>12x / yr (Monthly)</option>
+              <option value="24">24x / yr (Bi-weekly)</option>
+              <option value="52">52x / yr (Weekly)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="single-base">Home / Source Currency</label>
+            <select id="single-base"></select>
+          </div>
+          <div class="field">
+            <label for="single-quote">Supplier / Target Currency</label>
+            <select id="single-quote"></select>
+          </div>
+        </div>
+
+        <div style="margin-bottom:1rem;">
+          <label style="display:block;margin-bottom:0.4rem;">Bank Quote Input Mode</label>
+          <div class="mode-toggle">
+            <button type="button" class="mode-btn active" id="mode-total-btn" data-mode="total">Total Paid in Home Currency</button>
+            <button type="button" class="mode-btn" id="mode-rate-btn" data-mode="rate">Bank Exchange Rate</button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="single-foreign-amount" id="lbl-foreign-amount">Supplier Invoice Amount (Target Currency)</label>
+            <input type="number" id="single-foreign-amount" step="0.01" min="0.01" value="50000" />
+          </div>
+          <div class="field" id="wrap-total-paid">
+            <label for="single-total-paid" id="lbl-total-paid">Total Paid in Home Currency (incl. wire fee)</label>
+            <input type="number" id="single-total-paid" step="0.01" min="0.01" value="55250" />
+          </div>
+          <div class="field hidden" id="wrap-bank-rate">
+            <label for="single-bank-rate" id="lbl-bank-rate">Bank Quoted Rate (1 Home = X Target)</label>
+            <input type="number" id="single-bank-rate" step="0.000001" min="0.000001" value="0.9050" />
+          </div>
+          <div class="field">
+            <label for="single-wire-fee">Explicit Bank Wire Fee (Home Currency)</label>
+            <input type="number" id="single-wire-fee" step="0.01" min="0" value="35" />
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button type="button" class="btn" id="btn-run-single">Audit Wire Spread</button>
+          <span class="status-bar" id="single-status">Ready.</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Audit Breakdown</h2>
+        <div class="grid-3" style="margin-bottom:0.9rem;">
+          <div class="kpi">
+            <div class="kpi-label">True Mid-Market Rate</div>
+            <div class="kpi-value text-accent" id="out-mid-rate">—</div>
+            <div class="kpi-sub" id="out-obs-date">Observation date: —</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Implied Bank Rate</div>
+            <div class="kpi-value" id="out-bank-rate">—</div>
+            <div class="kpi-sub" id="out-mid-cost">Mid-market invoice cost: —</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Hidden FX Markup</div>
+            <div class="kpi-value text-red" id="out-markup">—</div>
+            <div class="kpi-sub" id="out-markup-dollars">Hidden spread cost: —</div>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="kpi">
+            <div class="kpi-label">Total Cost on This Wire</div>
+            <div class="kpi-value text-amber" id="out-total-cost">—</div>
+            <div class="kpi-sub">Hidden FX markup + explicit wire fee</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Projected Annual FX Leakage</div>
+            <div class="kpi-value text-red" id="out-annual-leakage">—</div>
+            <div class="kpi-sub" id="out-annual-freq-note">Based on 12x / yr</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Est. Annual Savings</div>
+            <div class="kpi-value text-green" id="out-annual-savings">—</div>
+            <div class="kpi-sub" id="out-benchmark-note">vs. 0.35% specialist B2B FX desk</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PRIVATE CLIENT-SIDE CSV BATCH AUDIT -->
+    <section id="panel-batch" class="tab-panel">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.85rem;">
+          <h2 style="margin:0;">Private Client-Side CSV Batch Audit</h2>
+          <span class="badge badge-green">Zero Data Leaves Your Browser</span>
+        </div>
+        <p class="hint" style="margin-bottom:1rem;">
+          CSV parsing and all monetary calculations run 100% locally in your browser. Only unique <code>(date, from_currency, to_currency)</code> pairs are queried from <code>/api/rates/batch</code>.
+        </p>
+
+        <div class="dropzone" id="csv-dropzone">
+          <p style="margin:0 0 0.35rem;font-weight:600;">Drag &amp; drop your wire CSV here, or click to select</p>
+          <p class="hint" style="margin:0;">Columns: <code>date,from_currency,to_currency,foreign_amount,total_paid_home,wire_fee</code></p>
+          <input type="file" id="csv-file-input" accept=".csv,text/csv" class="hidden" />
+        </div>
+
+        <div class="actions-row">
+          <button type="button" class="btn" id="btn-load-sample">Load Sample SMB Dataset (6 Wires)</button>
+          <button type="button" class="btn btn-secondary" id="btn-download-template">Download CSV Template</button>
+          <button type="button" class="btn btn-secondary" id="btn-print-brief">Print / Save CFO Audit Brief (PDF)</button>
+        </div>
+        <div class="status-bar" id="batch-status">No CSV loaded yet.</div>
+      </div>
+
+      <div class="card">
+        <h2>Batch Audit Executive Summary</h2>
+        <div class="grid-4" style="margin-bottom:1rem;">
+          <div class="kpi">
+            <div class="kpi-label">Total Volume Audited</div>
+            <div class="kpi-value text-accent" id="kpi-batch-volume">—</div>
+            <div class="kpi-sub" id="kpi-batch-count">0 wires</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Weighted Avg Markup</div>
+            <div class="kpi-value text-red" id="kpi-batch-bps">—</div>
+            <div class="kpi-sub">Basis points (bps) over mid</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Total Hidden FX Cost</div>
+            <div class="kpi-value text-amber" id="kpi-batch-cost">—</div>
+            <div class="kpi-sub">FX spread + wire fees</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Est. Annual Savings</div>
+            <div class="kpi-value text-green" id="kpi-batch-savings">—</div>
+            <div class="kpi-sub">vs. 0.35% institutional desk</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Pair</th>
+                <th>Foreign Amt</th>
+                <th>Total Paid</th>
+                <th>Wire Fee</th>
+                <th>Mid Rate</th>
+                <th>Implied Rate</th>
+                <th>Markup (bps)</th>
+                <th>Total Cost</th>
+              </tr>
+            </thead>
+            <tbody id="batch-table-body">
+              <tr><td colspan="9" style="color:var(--muted);text-align:center;">Load the sample dataset or upload a CSV to audit wires.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- REGULATED FX DESK COMPARISON -->
+    <section class="card partner-section no-print">
+      <h2>Regulated B2B FX Desk Comparison</h2>
+      <div class="disclosure">
+        <strong>FTC Affiliate &amp; Introducer Disclosure:</strong> I4BC FX Audit is 100% free. If you open an account with a regulated FX provider via our links, Proiek LLC may earn a referral fee at zero extra cost to you.
+      </div>
+      <div class="grid-3">
+        <div class="partner-card">
+          <div>
+            <h3>Airwallex Global</h3>
+            <p>Multi-currency business accounts and local supplier payouts in 150+ countries with transparent interbank-linked FX pricing.</p>
+          </div>
+          <a id="partner-airwallex" class="btn btn-secondary" href="https://www.airwallex.com/us/business-account/global-payments" target="_blank" rel="noopener noreferrer">Compare Airwallex →</a>
+        </div>
+        <div class="partner-card">
+          <div>
+            <h3>Corpay Cross-Border</h3>
+            <p>Dedicated corporate FX dealing desk for mid-market commercial payments, invoice settlements, and treasury workflows.</p>
+          </div>
+          <a id="partner-corpay" class="btn btn-secondary" href="https://www.corpay.com/cross-border" target="_blank" rel="noopener noreferrer">Compare Corpay →</a>
+        </div>
+        <div class="partner-card">
+          <div>
+            <h3>OFX Global Business</h3>
+            <p>24/7 FX specialist desk offering competitive spot transfers and local currency accounts for SMBs and importers.</p>
+          </div>
+          <a id="partner-ofx" class="btn btn-secondary" href="https://www.ofx.com/en-us/business/" target="_blank" rel="noopener noreferrer">Compare OFX →</a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p><strong>Compliance &amp; Scope Notice:</strong> I4BC FX Audit (Proiek LLC) is informational rate-comparison software only. It focuses on commercial spot FX benchmarks, does not provide financial, hedging, or FX advice, and never holds or transmits user funds. Reference rates are sourced from Frankfurter API (European Central Bank).</p>
+      <p style="margin-top:0.5rem;">
+        Resources: <a href="/guide">CFO FX Audit Guide</a> ·
+        <a href="/banks/chase-wire-fx-fee">Chase Wire FX</a> ·
+        <a href="/banks/bank-of-america-wire-fx-fee">BofA Wire FX</a> ·
+        <a href="/banks/wells-fargo-wire-fx-fee">Wells Fargo Wire FX</a> ·
+        <a href="/pairs/usd-to-eur-business-wire">USD/EUR</a> ·
+        <a href="/pairs/usd-to-gbp-business-wire">USD/GBP</a> ·
+        <a href="/pairs/usd-to-cad-business-wire">USD/CAD</a>
+      </p>
+    </footer>
+  </div>
+</body>
+</html>

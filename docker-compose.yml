@@ -1,0 +1,29 @@
+services:
+  i4bc-fx-audit:
+    build: .
+    container_name: i4bc-fx-audit
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    tmpfs:
+      - /tmp
+    expose:
+      - "8000"
+    environment:
+      - SITE_URL=${SITE_URL:-https://fx.i4bc.com}
+      - PARTNER_AIRWALLEX_URL=${PARTNER_AIRWALLEX_URL:-https://www.airwallex.com/us/business-account/global-payments}
+      - PARTNER_CORPAY_URL=${PARTNER_CORPAY_URL:-https://www.corpay.com/cross-border}
+      - PARTNER_OFX_URL=${PARTNER_OFX_URL:-https://www.ofx.com/en-us/business/}
+
+  i4bc-fx-audit-tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: i4bc-fx-audit-tunnel
+    restart: unless-stopped
+    depends_on:
+      i4bc-fx-audit:
+        condition: service_healthy
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
