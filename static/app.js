@@ -74,12 +74,27 @@
         const parsed = parseFloat(cfg.benchmark_spread_pct);
         if (Number.isFinite(parsed)) benchmarkSpreadPct = parsed;
       }
+      const partnerIds = ["airwallex", "corpay", "wise", "xe", "payset"];
+      let visiblePartners = 0;
       if (cfg.partners) {
-        if (cfg.partners.airwallex) $("partner-airwallex").href = cfg.partners.airwallex;
-        if (cfg.partners.corpay) $("partner-corpay").href = cfg.partners.corpay;
-        if (cfg.partners.ofx) $("partner-ofx").href = cfg.partners.ofx;
+        partnerIds.forEach((key) => {
+          const card = $(`card-${key}`);
+          const link = $(`partner-${key}`);
+          const url = (cfg.partners[key] || "").trim();
+          if (card && link && url) {
+            link.href = url;
+            card.classList.remove("hidden");
+            visiblePartners += 1;
+          } else if (card) {
+            card.classList.add("hidden");
+          }
+        });
       }
-      $("out-benchmark-note").textContent = `vs. ${benchmarkSpreadPct.toFixed(2)}% specialist B2B FX desk`;
+      const partnerSection = $("partner-section");
+      if (partnerSection) {
+        partnerSection.classList.toggle("hidden", visiblePartners === 0);
+      }
+      $("out-benchmark-note").textContent = `Illustrative estimate vs. ${benchmarkSpreadPct.toFixed(2)}% specialist B2B FX desk`;
     } catch {
       // Keep safe defaults
     }

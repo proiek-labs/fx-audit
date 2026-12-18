@@ -44,13 +44,17 @@ def test_health_endpoint():
     assert "default-src 'self'" in resp.headers["content-security-policy"]
 
 
-def test_config_endpoint():
+def test_config_endpoint(monkeypatch):
+    monkeypatch.setenv("PARTNER_WISE_URL", "https://wise.com/business")
+    monkeypatch.delenv("PARTNER_AIRWALLEX_URL", raising=False)
     resp = client.get("/api/config")
     assert resp.status_code == 200
     data = resp.json()
     assert data["benchmark_spread_pct"] == "0.35"
     assert data["privacy_mode"] == "client-side-only"
-    assert set(["airwallex", "corpay", "ofx"]).issubset(data["partners"].keys())
+    assert isinstance(data["partners"], dict)
+    assert data["partners"].get("wise") == "https://wise.com/business"
+    assert "ofx" not in data["partners"]
     assert "USD" in data["supported_currencies"]
     assert "EUR" in data["supported_currencies"]
 

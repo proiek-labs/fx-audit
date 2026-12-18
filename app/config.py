@@ -44,18 +44,17 @@ LATEST_CACHE_TTL_SECONDS = 30 * 60  # 30m
 
 
 def get_partner_urls() -> dict[str, str]:
-    """Return configured regulated FX partner CTA URLs with safe defaults."""
-    return {
-        "airwallex": os.getenv(
-            "PARTNER_AIRWALLEX_URL",
-            "https://www.airwallex.com/us/business-account/global-payments",
-        ),
-        "corpay": os.getenv(
-            "PARTNER_CORPAY_URL",
-            "https://www.corpay.com/cross-border",
-        ),
-        "ofx": os.getenv(
-            "PARTNER_OFX_URL",
-            "https://www.ofx.com/en-us/business/",
-        ),
+    """Return configured W-8BEN affiliate partner CTA URLs (unset partners are omitted)."""
+    env_map = {
+        "airwallex": "PARTNER_AIRWALLEX_URL",
+        "corpay": "PARTNER_CORPAY_URL",
+        "wise": "PARTNER_WISE_URL",
+        "xe": "PARTNER_XE_URL",
+        "payset": "PARTNER_PAYSET_URL",
     }
+    partners: dict[str, str] = {}
+    for key, env_var in env_map.items():
+        val = os.getenv(env_var, "").strip()
+        if val:
+            partners[key] = val
+    return partners

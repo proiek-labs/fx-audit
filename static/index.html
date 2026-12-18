@@ -359,7 +359,7 @@
         <h2>Audit Breakdown</h2>
         <div class="grid-3" style="margin-bottom:0.9rem;">
           <div class="kpi">
-            <div class="kpi-label">True Mid-Market Rate</div>
+            <div class="kpi-label">ECB Reference Benchmark Rate</div>
             <div class="kpi-value text-accent" id="out-mid-rate">—</div>
             <div class="kpi-sub" id="out-obs-date">Observation date: —</div>
           </div>
@@ -388,7 +388,7 @@
           <div class="kpi">
             <div class="kpi-label">Est. Annual Savings</div>
             <div class="kpi-value text-green" id="out-annual-savings">—</div>
-            <div class="kpi-sub" id="out-benchmark-note">vs. 0.35% specialist B2B FX desk</div>
+            <div class="kpi-sub" id="out-benchmark-note">Illustrative estimate vs. 0.35% specialist B2B FX desk</div>
           </div>
         </div>
       </div>
@@ -440,7 +440,7 @@
           <div class="kpi">
             <div class="kpi-label">Est. Annual Savings</div>
             <div class="kpi-value text-green" id="kpi-batch-savings">—</div>
-            <div class="kpi-sub">vs. 0.35% institutional desk</div>
+            <div class="kpi-sub">Illustrative estimate vs. 0.35% institutional desk</div>
           </div>
         </div>
 
@@ -468,38 +468,53 @@
     </section>
 
     <!-- REGULATED FX DESK COMPARISON -->
-    <section class="card partner-section no-print">
+    <section id="partner-section" class="card partner-section no-print hidden">
       <h2>Regulated B2B FX Desk Comparison</h2>
       <div class="disclosure">
-        <strong>FTC Affiliate &amp; Introducer Disclosure:</strong> I4BC FX Audit is 100% free. If you open an account with a regulated FX provider via our links, Proiek LLC may earn a referral fee at zero extra cost to you.
+        <strong>FTC Affiliate Disclosure:</strong> I4BC FX Audit is free. The links below are affiliate links &mdash; if you open an account through them, Proiek LLC may earn a commission at no extra cost to you.
       </div>
       <div class="grid-3">
-        <div class="partner-card">
+        <div id="card-airwallex" class="partner-card hidden">
           <div>
             <h3>Airwallex Global</h3>
             <p>Multi-currency business accounts and local supplier payouts in 150+ countries with transparent interbank-linked FX pricing.</p>
           </div>
-          <a id="partner-airwallex" class="btn btn-secondary" href="https://www.airwallex.com/us/business-account/global-payments" target="_blank" rel="noopener noreferrer">Compare Airwallex →</a>
+          <a id="partner-airwallex" class="btn btn-secondary" href="#" target="_blank" rel="sponsored noopener noreferrer">Compare Airwallex →</a>
         </div>
-        <div class="partner-card">
+        <div id="card-corpay" class="partner-card hidden">
           <div>
             <h3>Corpay Cross-Border</h3>
             <p>Dedicated corporate FX dealing desk for mid-market commercial payments, invoice settlements, and treasury workflows.</p>
           </div>
-          <a id="partner-corpay" class="btn btn-secondary" href="https://www.corpay.com/cross-border" target="_blank" rel="noopener noreferrer">Compare Corpay →</a>
+          <a id="partner-corpay" class="btn btn-secondary" href="#" target="_blank" rel="sponsored noopener noreferrer">Compare Corpay →</a>
         </div>
-        <div class="partner-card">
+        <div id="card-wise" class="partner-card hidden">
           <div>
-            <h3>OFX Global Business</h3>
-            <p>24/7 FX specialist desk offering competitive spot transfers and local currency accounts for SMBs and importers.</p>
+            <h3>Wise Business</h3>
+            <p>International business accounts and cross-border supplier wires priced with transparent mid-market conversion fees.</p>
           </div>
-          <a id="partner-ofx" class="btn btn-secondary" href="https://www.ofx.com/en-us/business/" target="_blank" rel="noopener noreferrer">Compare OFX →</a>
+          <a id="partner-wise" class="btn btn-secondary" href="#" target="_blank" rel="sponsored noopener noreferrer">Compare Wise →</a>
+        </div>
+        <div id="card-xe" class="partner-card hidden">
+          <div>
+            <h3>Xe Business</h3>
+            <p>Commercial international payments and multi-currency wire settlements for growing SMB finance teams.</p>
+          </div>
+          <a id="partner-xe" class="btn btn-secondary" href="#" target="_blank" rel="sponsored noopener noreferrer">Compare Xe →</a>
+        </div>
+        <div id="card-payset" class="partner-card hidden">
+          <div>
+            <h3>Payset</h3>
+            <p>Dedicated multi-currency IBAN accounts and B2B cross-border FX settlement rails.</p>
+          </div>
+          <a id="partner-payset" class="btn btn-secondary" href="#" target="_blank" rel="sponsored noopener noreferrer">Compare Payset →</a>
         </div>
       </div>
     </section>
 
     <footer>
-      <p><strong>Compliance &amp; Scope Notice:</strong> I4BC FX Audit (Proiek LLC) is informational rate-comparison software only. It focuses on commercial spot FX benchmarks, does not provide financial, hedging, or FX advice, and never holds or transmits user funds. Reference rates are sourced from Frankfurter API (European Central Bank).</p>
+      <p><strong>Compliance &amp; Scope Notice:</strong> I4BC FX Audit (operated by Proiek LLC, a Wyoming LLC) is informational rate-comparison software only. It does not provide financial, hedging, or FX advice, and never holds or transmits user funds. Reference rates are sourced from Frankfurter API v2 (blended official reference rates from the European Central Bank and central-bank providers; MIT License). Spread calculations are derived by Proiek LLC for informational purposes only &mdash; not for transactional use.</p>
+      <p style="margin-top:0.45rem;">Chase, Bank of America, and Wells Fargo are trademarks of their respective owners; I4BC FX Audit is not affiliated with, endorsed by, or sponsored by any bank.</p>
       <p style="margin-top:0.5rem;">
         Resources: <a href="/guide">CFO FX Audit Guide</a> ·
         <a href="/banks/chase-wire-fx-fee">Chase Wire FX</a> ·
@@ -508,6 +523,11 @@
         <a href="/pairs/usd-to-eur-business-wire">USD/EUR</a> ·
         <a href="/pairs/usd-to-gbp-business-wire">USD/GBP</a> ·
         <a href="/pairs/usd-to-cad-business-wire">USD/CAD</a>
+      </p>
+      <p style="margin-top:0.5rem;">
+        <a href="https://i4bc.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a> ·
+        <a href="https://i4bc.com/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a> ·
+        <a href="mailto:support@i4bc.com">support@i4bc.com</a>
       </p>
     </footer>
   </div>

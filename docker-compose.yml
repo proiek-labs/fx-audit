@@ -15,9 +15,11 @@ services:
       - "8000"
     environment:
       - SITE_URL=${SITE_URL:-https://fx.i4bc.com}
-      - PARTNER_AIRWALLEX_URL=${PARTNER_AIRWALLEX_URL:-https://www.airwallex.com/us/business-account/global-payments}
-      - PARTNER_CORPAY_URL=${PARTNER_CORPAY_URL:-https://www.corpay.com/cross-border}
-      - PARTNER_OFX_URL=${PARTNER_OFX_URL:-https://www.ofx.com/en-us/business/}
+      - PARTNER_AIRWALLEX_URL=${PARTNER_AIRWALLEX_URL:-}
+      - PARTNER_CORPAY_URL=${PARTNER_CORPAY_URL:-}
+      - PARTNER_WISE_URL=${PARTNER_WISE_URL:-}
+      - PARTNER_XE_URL=${PARTNER_XE_URL:-}
+      - PARTNER_PAYSET_URL=${PARTNER_PAYSET_URL:-}
 
   i4bc-fx-audit-tunnel:
     image: cloudflare/cloudflared:latest
